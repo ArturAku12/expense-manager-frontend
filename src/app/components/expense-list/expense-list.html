@@ -1,0 +1,132 @@
+<div class="expense-list-container">
+  <div class="controls-grid">
+    <!-- Row 1 Column 1 & Row 2 Column 1: Add Expense Button (spans 2 rows) -->
+    <div class="add-expense-section">
+      <button
+        class="add-expense-btn bounce-hover"
+        (click)="openAddExpenseModal()"
+        aria-label="Add Expense"
+      >
+        <span class="plus-icon">+</span>
+      </button>
+      <span class="add-expense-label">Add Expense</span>
+    </div>
+
+    <!-- Row 1 Column 2: From Date -->
+    <div class="date-input-group">
+      <label for="start-date" class="filter-label">From</label>
+      <input
+        type="date"
+        id="start-date"
+        class="date-input bounce-focus"
+        [value]="startDate()"
+        (change)="onStartDateChange($event)"
+      />
+    </div>
+
+    <!-- Row 1 Column 3: To Date -->
+    <div class="date-input-group">
+      <label for="end-date" class="filter-label">To</label>
+      <input
+        type="date"
+        id="end-date"
+        class="date-input bounce-focus"
+        [value]="endDate()"
+        (change)="onEndDateChange($event)"
+      />
+    </div>
+
+    <!-- Row 2 Column 2: Category Filter -->
+    <div class="category-filter-group">
+      <label for="category-filter" class="filter-label">Category</label>
+      <select
+        id="category-filter"
+        class="category-filter-select bounce-focus"
+        (change)="onCategoryFilterChange($event)"
+        [value]="selectedCategory()"
+      >
+        <option value="">All Categories</option>
+        @for (category of categories; track category) {
+        <option [value]="category">
+          {{ formatCategoryName(category) }} {{ getCategoryEmoji(category) }}
+        </option>
+        }
+      </select>
+    </div>
+
+    <!-- Row 2 Column 3: Clear Button -->
+    <div class="clear-filters-group">
+      <button
+        class="clear-filters-btn bounce-hover"
+        (click)="onClearAllFilters()"
+        title="Clear all filters"
+      >
+        Clear Filters
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+  <div class="loading-state">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Loading expenses...</p>
+  </div>
+  } @else {
+    @if (loadError()) {
+    <div class="reload-container">
+      <button class="reload-btn bounce-hover" (click)="onReload()">Reload</button>
+    </div>
+    }
+
+    <ul>
+      @for (expense of expenseData(); track expense.id) {
+      <app-expense-entry
+        [expense]="expense"
+        (deleteExpense)="onExpenseDelete($event)"
+        (editExpense)="onExpenseEdit($event)"
+      ></app-expense-entry>
+      } @empty {
+      @if (!loadError()) {
+      <li>No expenses found</li>
+      }
+      }
+    </ul>
+
+    <!-- Pagination Controls -->
+    @if (paginationInfo() && paginationInfo()!.totalPages > 1) {
+    <div class="pagination-container">
+      <button
+        class="pagination-btn"
+        [disabled]="paginationInfo()!.first"
+        (click)="onPreviousPage()"
+        aria-label="Previous page"
+      >
+        <span class="pagination-icon">‹</span>
+      </button>
+
+      <span class="pagination-info">
+        Page {{ paginationInfo()!.pageNumber + 1 }} of {{ paginationInfo()!.totalPages }}
+      </span>
+
+      <button
+        class="pagination-btn"
+        [disabled]="paginationInfo()!.last"
+        (click)="onNextPage()"
+        aria-label="Next page"
+      >
+        <span class="pagination-icon">›</span>
+      </button>
+    </div>
+    }
+  }
+
+  <!-- Expense Form Modal -->
+  @if (showModal()) {
+  <app-expense-form
+    [editingExpense]="editingExpense()"
+    (submitExpense)="onExpenseSubmit($event)"
+    (closeModal)="closeAddExpenseModal()"
+  >
+  </app-expense-form>
+  }
+</div>

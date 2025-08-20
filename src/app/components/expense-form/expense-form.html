@@ -1,0 +1,114 @@
+<div class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h2 class="modal-title">{{ isEditing() ? 'Edit Expense' : 'Add New Expense' }}</h2>
+      <button class="close-btn" (click)="onClose()" aria-label="Close modal">
+        <span class="close-icon">×</span>
+      </button>
+    </div>
+
+    <form [formGroup]="expenseForm" (ngSubmit)="onSubmit()" class="expense-form">
+      <div class="form-content">
+        <!-- Description Field -->
+        <div class="form-group">
+          <label for="description" class="form-label">Description *</label>
+          <input
+            type="text"
+            id="description"
+            formControlName="description"
+            class="form-input"
+            placeholder="Enter expense description"
+            maxlength="255"
+          />
+          <div
+            class="error-message"
+            *ngIf="
+              expenseForm.get('description')?.invalid && expenseForm.get('description')?.touched
+            "
+          >
+            <span *ngIf="expenseForm.get('description')?.errors?.['required']"
+              >Description is required</span
+            >
+            <span *ngIf="expenseForm.get('description')?.errors?.['maxlength']"
+              >Description is too long</span
+            >
+          </div>
+        </div>
+
+        <!-- Amount Field -->
+        <div class="form-group">
+          <label for="amount" class="form-label">Amount (€) *</label>
+          <input
+            type="number"
+            id="amount"
+            formControlName="amount"
+            class="form-input"
+            placeholder="0.00"
+            step="0.01"
+            min="0.01"
+          />
+          <div
+            class="error-message"
+            *ngIf="expenseForm.get('amount')?.invalid && expenseForm.get('amount')?.touched"
+          >
+            <span *ngIf="expenseForm.get('amount')?.errors?.['required']">Amount is required</span>
+            <span *ngIf="expenseForm.get('amount')?.errors?.['min']"
+              >Amount must be greater than 0</span
+            >
+          </div>
+        </div>
+
+        <!-- Date Field -->
+        <div class="form-group">
+          <label for="date" class="form-label">Date *</label>
+          <input type="date" id="date" formControlName="date" class="form-input" />
+          <div
+            class="error-message"
+            *ngIf="expenseForm.get('date')?.invalid && expenseForm.get('date')?.touched"
+          >
+            <span *ngIf="expenseForm.get('date')?.errors?.['required']">Date is required</span>
+          </div>
+        </div>
+
+        <!-- Category Field -->
+        <div class="form-group">
+          <label for="category" class="form-label">Category *</label>
+          <select id="category" formControlName="category" class="form-select">
+            <option value="" disabled>Select a category</option>
+            <option *ngFor="let category of categories" [value]="category">
+              {{ getCategoryEmoji(category) }} {{ formatCategoryName(category) }}
+            </option>
+          </select>
+          <div
+            class="error-message"
+            *ngIf="expenseForm.get('category')?.invalid && expenseForm.get('category')?.touched"
+          >
+            <span *ngIf="expenseForm.get('category')?.errors?.['required']"
+              >Category is required</span
+            >
+          </div>
+        </div>
+
+        <!-- Tags Field -->
+        <div class="form-group">
+          <label for="tags" class="form-label">Tags</label>
+          <input
+            type="text"
+            id="tags"
+            formControlName="tags"
+            class="form-input"
+            placeholder="Optional tags (e.g., business, recurring)"
+          />
+          <div class="form-hint">Optional: Add comma-separated tags</div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="onClose()">Close</button>
+        <button type="submit" class="btn-primary" [disabled]="expenseForm.invalid">
+          {{ isEditing() ? 'Update Expense' : 'Add Expense' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

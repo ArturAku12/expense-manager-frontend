@@ -1,0 +1,61 @@
+/* Main responsive centered container */
+.main-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Center the title text */
+.welcome-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: #059669;
+  padding-bottom: 0.5rem;
+  text-align: center;
+}
+
+/* List container with card styling */
+.list-container {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  margin-top: 1rem;
+  transition: all 0.2s ease-in-out;
+}
+
+.list-container:hover {
+  box-shadow: 0 8px 16px -2px rgba(0, 0, 0, 0.1), 0 4px 8px -2px rgba(0, 0, 0, 0.06);
+}
+
+/* Remove background for search bar container only */
+.list-container.search-container {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+
+.list-container.search-container:hover {
+  box-shadow: none;
+}
+
+/* Responsive breakpoints */
+@media (max-width: 768px) {
+  .main-container {
+    max-width: 100%;
+    padding: 1.5rem 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-container {
+    padding: 1rem 0.75rem;
+  }
+}

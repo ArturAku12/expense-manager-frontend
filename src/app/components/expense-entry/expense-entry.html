@@ -1,0 +1,39 @@
+<div class="expense-card">
+  <!-- First row -->
+  <div class="first-row">
+    <div
+      class="category-bubble"
+      [style.border-color]="getCategoryColor(expense().category || '')"
+      [style.color]="getCategoryColor(expense().category || '')"
+      [style.background-color]="getCategoryColorWithOpacity(expense().category || '')"
+    >
+      <span class="category-emoji">{{ getCategoryEmoji(expense().category || '') }}</span>
+      <span class="category-label">{{ formatCategoryName(expense().category || '') }}</span>
+    </div>
+    <span class="description">{{ expense().description }}</span>
+    <span class="amount">-{{ expense().amount | currency : 'EUR' : 'symbol' : '1.2-2' }}</span>
+  </div>
+
+  <!-- Second row-->
+  <div class="second-row">
+    <span class="date">📅 {{ formatDate(expense().date || null) }}</span>
+    <div class="action-buttons">
+      <button
+        class="edit-btn"
+        (click)="onEditExpense()"
+        aria-label="Edit expense"
+        title="Edit expense"
+      >
+        ✏️
+      </button>
+      <button
+        class="delete-btn"
+        (click)="onDeleteExpense()"
+        aria-label="Delete expense"
+        title="Delete expense"
+      >
+        🗑️
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+<main>
+  <div class="main-container">
+    <div class="list-container">
+      <app-summary></app-summary>
+    </div>
+    <div class="list-container search-container">
+      <app-search-bar
+        (search)="onSearch($event)"
+        (clearSearchEvent)="onClearSearch()"
+      ></app-search-bar>
+    </div>
+    <div class="list-container">
+      <app-expense-list
+        [expenseData]="expenseData()"
+        [paginationInfo]="paginationInfo()"
+        [loadError]="loadError()"
+        [isLoading]="isLoading()"
+        (previousPage)="onPreviousPage()"
+        (nextPage)="onNextPage()"
+        (addExpense)="onAddExpense($event)"
+        (updateExpense)="onUpdateExpense($event)"
+        (deleteExpense)="onDeleteExpense($event)"
+        (categoryFilterChange)="onCategoryFilterChange($event)"
+        (dateFilterChange)="onDateFilterChange($event)"
+        (reload)="onReload()"
+      ></app-expense-list>
+    </div>
+  </div>
+</main>

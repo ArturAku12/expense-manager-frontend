@@ -1,0 +1,125 @@
+<div class="summary-card">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Loading expense summary...</p>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!isLoading && summary" class="summary-content">
+    <h2 class="summary-title">Monthly Summary - {{ getFormattedMonth() }}</h2>
+
+    <div class="summary-stats">
+    <div class="stat-item budget-item">
+      <div class="stat-header">
+        <div class="stat-label">Budget</div>
+        <button
+          class="edit-budget-btn"
+          (click)="toggleBudgetEdit()"
+          [title]="isEditingBudget ? 'Cancel edit' : 'Edit budget'"
+        >
+          <span *ngIf="!isEditingBudget" class="edit-icon">✏️</span>
+        </button>
+      </div>
+      <div class="stat-value" *ngIf="!isEditingBudget">€{{ summary.budgetAmount.toFixed(2) }}</div>
+      <div class="budget-edit-container" *ngIf="isEditingBudget">
+        <input
+          type="number"
+          class="budget-edit-input"
+          [value]="editBudgetValue"
+          (input)="onBudgetInputChange($event)"
+          (keyup.enter)="saveBudget()"
+          (keyup.escape)="cancelBudgetEdit()"
+          #budgetInput
+        />
+        <div class="budget-edit-actions">
+          <button class="budget-save-btn" (click)="saveBudget()" [disabled]="!isValidBudget()">
+            Save
+          </button>
+          <button class="budget-cancel-btn" (click)="cancelBudgetEdit()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Total Spent</div>
+      <div class="stat-value">€{{ summary.totalExpense.toFixed(2) }}</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Remaining</div>
+      <div class="stat-value">€{{ (summary.budgetAmount - summary.totalExpense).toFixed(2) }}</div>
+    </div>
+  </div>
+
+  <div class="budget-bar-container">
+    <div class="budget-bar-bg">
+      <!-- Show filled segments only if there are expenses -->
+      <div class="budget-bar-fill" [style.width]="getUsedWidth()" *ngIf="hasExpenses()">
+        <ng-container *ngFor="let cat of getCategoriesWithExpenses(); trackBy: trackByCategory">
+          <div
+            class="budget-bar-segment"
+            [style.width]="getSegmentWidth(cat) + '%'"
+            [style.background]="getCategoryColor(cat.category)"
+            [class.active]="activeTooltip === cat.category"
+            (mouseenter)="onSegmentHover($event, cat)"
+            (mouseleave)="onSegmentLeave()"
+            [attr.aria-label]="
+              formatCategoryName(cat.category) +
+              ': €' + cat.amount.toFixed(2) +
+              ' (' + cat.percentageOfTotal.toFixed(1) + '% of total, ' +
+              cat.percentageOfBudget.toFixed(1) + '% of budget)'
+            "
+          ></div>
+        </ng-container>
+      </div>
+
+      <!-- Empty state message when no expenses -->
+      <div class="empty-budget-message" *ngIf="!hasExpenses()">
+        <span class="empty-icon">💰</span>
+        <span class="empty-text">No expenses yet - budget unused</span>
+      </div>
+    </div>
+
+    <div class="budget-bar-labels">
+      <span class="budget-bar-label">
+        {{ summary.budgetPercentageUsed.toFixed(1) }}% of budget used
+      </span>
+      <span class="budget-remaining" [class.low]="summary.budgetPercentageUsed > 90" [class.full]="!hasExpenses()">
+        €{{ (summary.budgetAmount - summary.totalExpense).toFixed(2) }} remaining
+      </span>
+    </div>
+  </div>
+
+
+  <!-- Enhanced Tooltip (No Animations) -->
+  <div
+    class="custom-tooltip"
+    *ngIf="activeTooltip && getActiveCategory()"
+    [style.left.px]="tooltipPosition.x"
+    [style.top.px]="tooltipPosition.y"
+    [style.background-color]="getCategoryColor(activeTooltip)"
+  >
+    <div class="tooltip-header">
+      <span class="tooltip-emoji">{{ getCategoryEmoji(activeTooltip) }}</span>
+      <span class="tooltip-category">{{ formatCategoryName(activeTooltip) }}</span>
+    </div>
+    <div class="tooltip-details">
+      <div class="tooltip-row">
+        <span class="tooltip-label">Amount:</span>
+        <span class="tooltip-value">€{{ getActiveCategory()!.amount.toFixed(2) }}</span>
+      </div>
+      <div class="tooltip-row">
+        <span class="tooltip-label">% of Total:</span>
+        <span class="tooltip-value">{{ getActiveCategory()!.percentageOfTotal.toFixed(1) }}%</span>
+      </div>
+      <div class="tooltip-row">
+        <span class="tooltip-label">% of Budget:</span>
+        <span class="tooltip-value">{{ getActiveCategory()!.percentageOfBudget.toFixed(1) }}%</span>
+      </div>
+    </div>
+    <div class="tooltip-arrow"></div>
+  </div>
+
+  </div>
+</div>
